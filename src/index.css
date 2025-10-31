@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+:root {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body{
+  background-color:var(--color-bgHome)
+}
+@theme inline{
+  --color-bgHome:#202430;
+  --color-link:#4640DE;
+  --color-toggle:#2563eb;
+  --color-paragraph:#FFFFFF;
+  --color-login:#E9EBFD;
+}
+@font-face {
+  font-family: 'Epilogue';
+  src: url('./assets/fonts/Epilogue-Regular.ttf') format('ttf');
+  font-weight: 400;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 160%;
+}
+@font-face {
+  font-family: 'Clash-Display-medium';
+  src: url('./assets/fonts/ClashDisplay-Medium.otf') format('ttf');
+  font-weight: 600;
+  font-style: normal;
+  line-height: 110.00000000000001%;
+}
+@keyframes lineBrands {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+.img-carousel{
+  background-image:url('./assets/images/Rectangle-home.png');
+  background-repeat:no-repeat;
+  background-size: cover;
+  object-fit: cover;
+}

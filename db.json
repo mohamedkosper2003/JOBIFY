@@ -1,0 +1,188 @@
+{
+  "users": [
+    {
+      "email": "mohamed1@gmail.com",
+      "password": "$2a$10$LPYeICnTeBeId8US.vRT7ekY.sgkygAqQmlkIq9e4KW/99m7..Ssm",
+      "role": "jobseeker",
+      "userName": "Mohamed Kosper",
+      "id": 1
+    },
+    {
+      "email": "ahmed1@gmail.com",
+      "password": "$2a$10$qDpdOsGJRsuYYTc.4D4JHeyATQEAz4bOTq1BcJ0Ea1cqDu3EyFMAm",
+      "role": "company",
+      "userName": "ahmed kosper",
+      "id": 2
+    },
+    {
+      "email": "mohamed12@gmail.com",
+      "password": "$2a$10$Bb1rl44l4P8i9ujXTq9dIeqUjyknMoqxBkz0f1O7U32FKlfcPMIkG",
+      "role": "company",
+      "userName": "mohamed2",
+      "id": 3
+    },
+    {
+      "email": "ahmed12@gmail.com",
+      "password": "$2a$10$DPJLq3UABpkmiSkGgRuZGO3D7yFFaXltFP.6N3aZVg0opEJhzIBb6",
+      "role": "jobseeker",
+      "userName": "ahmed hassan",
+      "id": 4
+    }
+  ],
+  "companies": [
+    {
+      "id": 1,
+      "userId": 2,
+      "name": "TechVision",
+      "logo": "https://i.imgur.com/QpLQ7aA.png",
+      "location": "Cairo, Egypt",
+      "industry": "Software Development"
+        },
+    {
+      "id": 2,
+      "userId": 3,
+      "name": "DesignHub",
+      "logo": "https://i.imgur.com/5DqvJtQ.png",
+      "location": "Alexandria, Egypt",
+      "industry": "UI/UX Design"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 1,
+      "title": "Frontend Developer",
+      "description": "Build responsive web interfaces using React.js.",
+      "location": "Cairo",
+      "type": "remote",
+      "workSystem": "full-time",
+      "salary": "12000 EGP",
+      "companyId": 1,
+      "logo": "https://i.imgur.com/QpLQ7aA.png",
+      "tags": [
+        "React",
+        "Remote"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Backend Developer",
+      "description": "Develop REST APIs using Node.js and Express.",
+      "location": "Remote",
+      "type": "remote",
+      "workSystem": "full-time",
+      "salary": "15000 EGP",
+      "companyId": 1,
+      "logo": "https://i.imgur.com/QpLQ7aA.png",
+      "tags": [
+        "Node.js",
+        "API"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Full Stack Developer",
+      "description": "Work on both frontend and backend using MERN stack.",
+      "location": "Giza",
+      "type": "on-site",
+      "workSystem": "full-time",
+      "salary": "18000 EGP",
+      "companyId": 1,
+      "logo": "https://i.imgur.com/QpLQ7aA.png",
+      "tags": [
+        "Fullstack",
+        "MongoDB"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "UI/UX Designer",
+      "description": "Design user interfaces and improve user experience.",
+      "location": "Alexandria",
+      "type": "on-site",
+      "workSystem": "full-time",
+      "salary": "10000 EGP",
+      "companyId": 2,
+      "logo": "https://i.imgur.com/5DqvJtQ.png",
+      "tags": [
+        "Design",
+        "Figma"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Graphic Designer",
+      "description": "Create visual designs for digital marketing campaigns.",
+      "location": "Remote",
+      "type": "remote",
+      "workSystem": "part-time",
+      "salary": "8000 EGP",
+      "companyId": 2,
+      "logo": "https://i.imgur.com/5DqvJtQ.png",
+      "tags": [
+        "Illustrator",
+        "Remote"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Digital Marketing Specialist",
+      "description": "Manage ads, SEO, and content for social media.",
+      "location": "Cairo",
+      "type": "on-site",
+      "workSystem": "full-time",
+      "salary": "11000 EGP",
+      "companyId": 1,
+      "logo": "https://i.imgur.com/QpLQ7aA.png",
+      "tags": [
+        "Marketing",
+        "SEO"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Content Writer",
+      "description": "Write SEO-friendly content for blogs and ads.",
+      "location": "Remote",
+      "type": "remote",
+      "workSystem": "part-time",
+      "salary": "6000 EGP",
+      "companyId": 1,
+      "logo": "https://i.imgur.com/QpLQ7aA.png",
+      "tags": [
+        "Writing",
+        "SEO"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Sales Representative",
+      "description": "Handle client relations and meet monthly targets.",
+      "location": "Cairo",
+      "type": "on-site",
+      "workSystem": "full-time",
+      "salary": "9000 EGP",
+      "companyId": 2,
+      "logo": "https://i.imgur.com/5DqvJtQ.png",
+      "tags": [
+        "Sales",
+        "Communication"
+      ]
+    }
+  ],
+  "applications": [
+    {
+      "id": 1,
+      "userId": 1,
+      "jobId": 1,
+      "status": "pending",
+      "cv": "https://i.imgur.com/JdY5JvX.png"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "jobId": 4,
+      "status": "interview",
+      "cv": "https://i.imgur.com/NZxC1jH.png"
+    }
+  ]
+}
