@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from "react-router-dom";
-import { FaHeart, FaUserCircle } from "react-icons/fa";
+import { FaBriefcase, FaUserCircle } from "react-icons/fa";
 import { FiLogOut } from "react-icons/fi";
 import { useEffect, useState } from "react";
 
@@ -36,7 +36,7 @@ function Dashboard() {
       <div
         className={`fixed lg:static top-0 left-0 h-screen lg:h-auto z-40 transition-transform duration-300 ease-in-out
         ${isMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-        bg-indigo-600 text-white w-27 rounded-r-2xl flex flex-col items-center justify-between py-8`}
+        bg-indigo-600 text-white w-27 md:w-38 rounded-r-2xl flex flex-col items-center justify-between py-8`}
       >
         {/* زر إغلاق في الموبايل */}
         <button
@@ -47,16 +47,28 @@ function Dashboard() {
         </button>
 
         {/* روابط القائمة */}
-        <ul className="flex flex-col items-center gap-10">
+        <ul className="flex flex-col items-start  gap-10">
           <li>
             <Link
               to={`profile/${userID}`}
               className="hover:scale-110 transition-transform duration-200"
               onClick={() => setIsMenuOpen(false)}
             >
-            <div className="flex justify-center items-center gap-2">
+            <div className="flex justify-start items-center gap-3">
               <FaUserCircle size={36} />
               <h3 className=" font-bold text-[1rem]">Profile</h3>
+              </div>
+            </Link>
+          </li>
+          <li>
+            <Link
+              to={`job-applied/${userID}`}
+              className="hover:scale-110 transition-transform duration-200"
+              onClick={() => setIsMenuOpen(false)}
+            >
+            <div className="flex justify-start items-center gap-4">
+              <FaBriefcase size={25} />
+              <h3 className=" font-bold text-[1rem]">jobs applied</h3>
               </div>
             </Link>
           </li>

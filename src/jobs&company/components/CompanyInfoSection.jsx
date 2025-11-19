@@ -1,4 +1,16 @@
+import axios from "axios";
+import { useEffect, useState } from "react";
+
 const CompanyInfoSection = () => {
+  const [companyDetails , setCompanyDetails] = useState([]);
+  const companyId = localStorage.getItem("companyId")
+  useEffect(()=>{
+    axios.get(`http://localhost:5000/companies/${companyId}`)
+    .then((res)=>{setCompanyDetails(res.data)})
+  },[companyId])
+
+  console.log("companyDetails",companyDetails)
+
   return (
     <div className="bg-white">
       {/* Horizontal Line Separator */}
@@ -14,17 +26,17 @@ const CompanyInfoSection = () => {
             {/* Company Logo and Name */}
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 bg-indigo-600 rounded flex items-center justify-center flex-shrink-0">
-                <span className="text-white font-bold text-xl">S</span>
+                <span className="text-link font-bold text-xl"><img src={companyDetails.logo} alt="Logo" /></span>
               </div>
               <div>
                 <h2 className="font-sans font-semibold text-xl text-gray-900">
-                  Stripe
+                  {companyDetails.name}
                 </h2>
                 <a
                   href="#"
-                  className="text-blue-600 text-sm hover:underline inline-flex items-center gap-1"
+                  className="text-blue-600 text-[1rem] hover:underline inline-flex items-center gap-1"
                 >
-                  Read more about Stripe
+                  Read more about {companyDetails.name}
                   <svg
                     width="16"
                     height="16"
@@ -45,11 +57,8 @@ const CompanyInfoSection = () => {
             </div>
 
             {/* Company Description */}
-            <p className="text-gray-600 text-sm leading-relaxed">
-              Stripe is a technology company that builds economic infrastructure
-              for the internet. Businesses of every size—from new startups to
-              public companies—use our software to accept payments and manage
-              their businesses online.
+            <p className="text-gray-600 text-sm leading-relaxed  text-[1rem] ">
+           {companyDetails.description}
             </p>
           </div>
 

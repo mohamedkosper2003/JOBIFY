@@ -1,10 +1,23 @@
-import { Link } from "react-router-dom";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Link} from "react-router-dom";
 
-export default function CompanyCard({ name, description, jobs, tags, logo }) {
+export default function CompanyCard({id, name, description, companyId , tags, logo }) {
+  const [jobs, setJobs] = useState([]);
+
+  useEffect(() => {
+    axios.get("http://localhost:5000/jobs")
+      .then((res) => setJobs(res.data))
+      .catch((err) => console.log(err));
+  }, []);
+
+  // حساب عدد الوظايف الخاصة بالشركة
+  const companyJobsCount = jobs.filter(job => job.companyId === companyId).length;
+
     return (
         <div className="bg-white border border-gray-200 p-6 hover:shadow-lg transition-shadow duration-300 cursor-pointer flex flex-col justify-between h-full">
             {/* Header */}
-            <Link to="company-profile">
+            <Link to={`/browse-companies/company-profile/${id}`}>
             <div className="flex justify-between items-center mb-4">
                 <img
                     src={logo}
@@ -13,7 +26,7 @@ export default function CompanyCard({ name, description, jobs, tags, logo }) {
                     loading="lazy"
                 />
                 <span className="text-indigo-600 font-medium bg-indigo-50 py-1 px-2 text-sm whitespace-nowrap">
-                    {jobs} Jobs
+                    {companyJobsCount+1} Jobs
                 </span>
             </div>
 

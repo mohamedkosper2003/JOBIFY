@@ -11,8 +11,8 @@ export default function Login() {
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
-    toast.dismiss();
     e.preventDefault();
+    toast.dismiss();
 
     if (!email || !password) {
       toast.error("Email and password are required ❗");
@@ -40,21 +40,21 @@ export default function Login() {
       const data = await res.json();
       setLoading(false);
 
-      if (res.ok && data.accessToken) {
+      if (res.ok && data.accessToken && data.user) {
+        // ✅ هنا بنخزن كل البيانات اللي جايه من السيرفر مباشرة
+        const { user } = data;
         localStorage.setItem("token", data.accessToken);
-        localStorage.setItem("email", email);
-        localStorage.setItem("userId", data.user.id);
-        localStorage.setItem("email", data.user.email);
+        localStorage.setItem("email", user.email);
+        localStorage.setItem("userId", user.id);
+        localStorage.setItem("role", user.role.toLowerCase().trim());
 
-      //  الخطوة المهمة: جلب role من users
-      const usersRes = await fetch("http://localhost:5000/users");
-      const users = await usersRes.json();
+        if (user.role.toLowerCase().trim() === "company") {
+          localStorage.setItem("companyId", user.companyId);
+        }
 
-      const currentUser = users.find((u) => u.email === email);
-      if (currentUser) {
-        localStorage.setItem("role", currentUser.role.toLowerCase().trim());
-      }
-        window.dispatchEvent(new Event("storage"));  // عملتها عشان تحدث الصفحه بحيث زرار بروفايل و تسجيل خروج يظهروا بعد تسجيل دخول بدون عمل ريندر
+        // لتحديث Navbar فوراً
+        window.dispatchEvent(new Event("storage"));
+
         toast.update(toastId, {
           render: "Login successful ✅",
           type: "success",
@@ -72,8 +72,8 @@ export default function Login() {
         });
       }
     } catch (error) {
-      setLoading(false);
       console.error(error);
+      setLoading(false);
       toast.update(toastId, {
         render: "Server error ❌",
         type: "error",
@@ -83,111 +83,97 @@ export default function Login() {
     }
   };
 
-//  const handleDeleteAllUsers = async () => {
-//   try {
-//     const res = await fetch("http://localhost:5000/users");
-//     const users = await res.json();
-
-//     // امسح كل المستخدمين واحد واحد
-//     for (const user of users) {
-//       await fetch(`http://localhost:5000/users/${user.id}`, {
-//         method: "DELETE",
-//       });
-//     }
-
-//     console.log("✅ All users deleted successfully!");
-//     alert("✅ All users deleted successfully!");
-//   } catch (error) {
-//     console.error("❌ Error deleting users:", error);
-//     alert("❌ Error deleting users");
-//   }
-// }
-
-  return (
-    <section className="container mx-auto ">
-      <div className="flex flex-col-reverse sm:flex-row justify-between items-center ">
-        <div className="relative px-5">
-          <img src={signupImage} alt="signup image" className="bg-link" />
-          <img
-            src={jobify}
-            alt="signup image"
-            className="absolute top-5 sm:top-8 left-9 sm:left-12 w-32 sm:w-50 px-5"
-          />
-        </div>
-
-        <div className="px-5 2xl:ms-60">
-          <h2 className="text-2xl 2xl:w-[75%] text-center my-5 font-bold font[Clash-Display-medium]">
-            Get more opportunities
-          </h2>
-          {/* Login Form*/}
-          <form onSubmit={handleLogin}>
-            <fieldset className="fieldset border-link rounded-box 2xl:w-[75%]  border p-4">
-              <legend className="fieldset-legend text-xl">Login</legend>
-
-              <label htmlFor="Email" className="label text-[1rem] mb-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="input mb-5 bg-link focus:bg-bgHome w-[100%]"
-                id="Email"
-                placeholder="Enter email address"
-              />
-
-              <label htmlFor="Password" className="label text-[1rem] mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="input mb-5 bg-link focus:bg-bgHome w-[100%]"
-                id="Password"
-                placeholder="Enter password"
-              />
-
-              <div className="flex items-center">
-                <p className="my-5 text-[0.9rem] font-bold opacity-50 me-10">
-                  I agree to all the terms and services of the website
-                </p>
-                <input
-                  type="checkbox"
-                  className="checkbox checkbox-primary"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                className="btn  mt-4 text-[1rem] py-6 border-link hover:bg-link hover:border-white"
-              >
-                Login
-              </button>
-              {/* <button
-                onClick={handleDeleteAllUsers}
-                className="btn  mt-4 text-[1rem] py-6 border-link hover:bg-link hover:border-white"
-              >
-                clear
-              </button> */}
-            </fieldset>
-          </form>
-
-          <p className="my-5 mt-8">
-            Don’t have an account ?{" "}
-            <Link className="text-link cursor-pointer font-bold" to="/signup">
-              SignUp
-            </Link>
-          </p>
-          <p className=" text-[0.9rem] sm:pb-0 pb-10 2xl:w-[75%]">
-            By clicking 'Sign Up', you acknowledge that you have read and accept
-            the <span className="text-link">Terms of Service</span> and{" "}
-            <span className="text-link">Privacy Policy.</span>
-          </p>
-        </div>
+return (
+  <section className="container mx-auto">
+    <div className="flex flex-col-reverse sm:flex-row justify-between items-center">
+      {/* Left Side: Image */}
+      <div className="relative px-5">
+        <img src={signupImage} alt="signup image" className="bg-link" />
+        <img
+          src={jobify}
+          alt="signup logo"
+          className="absolute top-5 sm:top-8 left-9 sm:left-12 w-32 sm:w-50 px-5"
+        />
       </div>
-    </section>
-  );
+
+      {/* Right Side: Form */}
+      <div className="px-5 2xl:ms-60">
+        <h2 className="text-2xl 2xl:w-[75%] text-center my-5 font-bold font[Clash-Display-medium]">
+          Get more opportunities
+        </h2>
+
+        {/* Login Form */}
+        <form onSubmit={handleLogin}>
+          <fieldset className="fieldset border-link rounded-box 2xl:w-[75%] border p-4">
+            <legend className="fieldset-legend text-xl">Login</legend>
+
+            <label htmlFor="Email" className="label text-[1rem] mb-1">
+              Email Address
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="input mb-5 bg-link focus:bg-bgHome w-[100%]"
+              id="Email"
+              placeholder="Enter email address"
+            />
+
+            <label htmlFor="Password" className="label text-[1rem] mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="input mb-5 bg-link focus:bg-bgHome w-[100%]"
+              id="Password"
+              placeholder="Enter password"
+            />
+
+            <div className="flex items-center">
+              <p className="my-5 text-[0.9rem] font-bold opacity-50 me-10">
+                I agree to all the terms and services of the website
+              </p>
+              <input
+                type="checkbox"
+                className="checkbox checkbox-primary"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn mt-4 text-[1rem] py-6 border-link hover:bg-link hover:border-white"
+            >
+              Login
+            </button>
+
+            {/* <button
+              onClick={handleDeleteAllData}
+              className="btn mt-4 text-[1rem] py-6 border-link hover:bg-link hover:border-white"
+            >
+              Clear
+            </button> */}
+          </fieldset>
+        </form>
+
+        <p className="my-5 mt-8">
+          Don’t have an account?{" "}
+          <Link className="text-link cursor-pointer font-bold" to="/signup">
+            SignUp
+          </Link>
+        </p>
+
+        <p className="text-[0.9rem] sm:pb-0 pb-10 2xl:w-[75%]">
+          By clicking 'Sign Up', you acknowledge that you have read and accept
+          the <span className="text-link">Terms of Service</span> and{" "}
+          <span className="text-link">Privacy Policy</span>.
+        </p>
+      </div>
+    </div>
+  </section>
+);
 }

@@ -1,252 +1,118 @@
-import { useState } from "react";
-import ApplicationModal from "./ApplicationModal";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
 
-const SimilarJobsSection = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedJob, setSelectedJob] = useState(null);
+export default function SimilarJobs() {
+  const { id } = useParams();
+  const [currentJob, setCurrentJob] = useState(null);
+  const [similarJobs, setSimilarJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const jobs = [
-    {
-      id: 1,
-      logo: "🎯",
-      bgColor: "bg-teal-100",
-      company: "Nomad",
-      title: "Social Media Assistant",
-      location: "Paris, France",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-    {
-      id: 2,
-      logo: "💎",
-      bgColor: "bg-cyan-100",
-      company: "Netlify",
-      title: "Social Media Assistant",
-      location: "Paris, France",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-    {
-      id: 3,
-      logo: "📦",
-      bgColor: "bg-blue-100",
-      company: "Dropbox",
-      title: "Brand Designer",
-      location: "San Francisco, USA",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-    {
-      id: 4,
-      logo: "💬",
-      bgColor: "bg-blue-500",
-      company: "Maze",
-      title: "Brand Designer",
-      location: "San Francisco, USA",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-    {
-      id: 5,
-      logo: "🔷",
-      bgColor: "bg-cyan-400",
-      company: "Terraform",
-      title: "Interactive Developer",
-      location: "Hamburg, Germany",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-    {
-      id: 6,
-      logo: "⚡",
-      bgColor: "bg-blue-400",
-      company: "Udacity",
-      title: "Interactive Developer",
-      location: "Hamburg, Germany",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-    {
-      id: 7,
-      logo: "📊",
-      bgColor: "bg-red-100",
-      company: "Packer",
-      title: "HR Manager",
-      location: "Lucern, Switzerland",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-    {
-      id: 8,
-      logo: "🔲",
-      bgColor: "bg-indigo-600",
-      company: "Webflow",
-      title: "HR Manager",
-      location: "Lucern, Switzerland",
-      type: "Full-Time",
-      tags: ["Marketing", "Design"],
-    },
-  ];
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        // 1️⃣ Fetch all jobs
+        const { data: jobs } = await axios.get("http://localhost:5000/jobs");
 
-  const handleJobClick = (job) => {
-    setSelectedJob(job);
-    setIsModalOpen(true);
-  };
+        // 2️⃣ Get the current job
+        const job = jobs.find((job) => job.id === Number(id));
+        setCurrentJob(job);
+
+        if (!job) return setSimilarJobs([]);
+
+        // 3️⃣ Filter similar jobs
+        const filtered = jobs.filter(
+          (j) =>
+            j.id !== job.id &&
+            (
+              j.title.toLowerCase().includes(job.title.split(" ")[0].toLowerCase()) ||
+              j.category === job.category ||
+              j.location === job.location ||
+              j.workLocation === job.workLocation
+            )
+        );
+
+        setSimilarJobs(filtered);
+      } catch (error) {
+        console.error("Error fetching similar jobs:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchJobs();
+  }, [id]);
+
+  if (loading)
+    return <p className="text-center mt-10 text-gray-500">Loading similar jobs...</p>;
+
+  if (!similarJobs.length)
+    return (
+      <p className="text-center mt-10 text-[1.1rem] text-white font-bold">
+        No similar jobs found.
+      </p>
+    );
 
   return (
-    <>
-      <div className="bg-white relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <svg
-            className="absolute -top-10 right-0 w-64 h-64 opacity-20"
-            viewBox="0 0 200 200"
+    <section className="container mx-auto px-4 py-10">
+      <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">
+        Similar Jobs to {currentJob?.title}
+      </h2>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {similarJobs.map((job) => (
+          <div
+            key={job.id}
+            className="bg-white rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition-all duration-300 p-6 flex flex-col justify-between"
           >
-            <line
-              x1="0"
-              y1="50"
-              x2="200"
-              y2="0"
-              stroke="#4640DE"
-              strokeWidth="2"
-            />
-            <line
-              x1="0"
-              y1="100"
-              x2="200"
-              y2="50"
-              stroke="#4640DE"
-              strokeWidth="2"
-            />
-            <line
-              x1="0"
-              y1="150"
-              x2="200"
-              y2="100"
-              stroke="#4640DE"
-              strokeWidth="2"
-            />
-          </svg>
-
-          <svg
-            className="absolute -bottom-10 left-0 w-64 h-64 opacity-20"
-            viewBox="0 0 200 200"
-          >
-            <line
-              x1="0"
-              y1="150"
-              x2="200"
-              y2="200"
-              stroke="#4640DE"
-              strokeWidth="2"
-            />
-            <line
-              x1="0"
-              y1="100"
-              x2="200"
-              y2="150"
-              stroke="#4640DE"
-              strokeWidth="2"
-            />
-            <line
-              x1="0"
-              y1="50"
-              x2="200"
-              y2="100"
-              stroke="#4640DE"
-              strokeWidth="2"
-            />
-          </svg>
-        </div>
-
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <hr className="border-t border-gray-200" />
-        </div>
-
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="font-sans font-semibold text-2xl text-gray-900 tracking-tight">
-              Similar Jobs
-            </h2>
-            <a
-              href="#"
-              className="text-blue-600 text-sm font-medium hover:underline inline-flex items-center gap-1"
-            >
-              Show all jobs
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M6 12L10 8L6 4"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+            {/* Header */}
+            <div className="flex items-center gap-4 mb-4">
+              {job.logo ? (
+                <img
+                  src={job.logo}
+                  alt={job.company}
+                  className="w-14 h-14 rounded-lg object-cover"
                 />
-              </svg>
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {jobs.map((job) => (
-              <div
-                key={job.id}
-                onClick={() => handleJobClick(job)}
-                className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow cursor-pointer bg-white"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`w-12 h-12 ${job.bgColor} rounded flex items-center justify-center flex-shrink-0 text-2xl`}
-                    >
-                      {job.logo}
-                    </div>
-
-                    <div>
-                      <h3 className="font-sans font-semibold text-base text-gray-900 mb-1">
-                        {job.title}
-                      </h3>
-                      <p className="text-gray-500 text-sm">
-                        {job.company} • {job.location}
-                      </p>
-                    </div>
-                  </div>
+              ) : (
+                <div className="w-14 h-14 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 font-semibold">
+                  {job.company?.[0]}
                 </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <span className="px-3 py-1 bg-teal-50 text-teal-600 text-xs font-medium rounded-full border border-teal-200">
-                    {job.type}
-                  </span>
-                  {job.tags.map((tag, index) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1 bg-white text-amber-600 text-xs font-medium rounded-full border border-amber-200"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+              )}
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800">
+                  {job.title}
+                </h3>
+                <p className="text-sm text-gray-500">{job.company}</p>
               </div>
-            ))}
+            </div>
+
+            {/* Description */}
+            <p className="text-gray-600 text-sm mb-4 line-clamp-3">
+              {job.description || "No description available."}
+            </p>
+
+            {/* Meta Info */}
+            <div className="flex flex-wrap justify-between items-center text-sm text-gray-500 mb-4">
+              <span className="flex items-center gap-1">
+                <i className="ri-map-pin-line text-indigo-500"></i>
+                {job.location}
+              </span>
+              <span className="flex items-center gap-1 capitalize">
+                <i className="ri-briefcase-line text-indigo-500"></i>
+                {job.workLocation}
+              </span>
+            </div>
+
+            {/* Button */}
+            <Link
+              to={`/job/${job.id}`}
+              className="block text-center bg-indigo-600 text-white py-2 rounded-xl hover:bg-indigo-700 transition-all"
+            >
+              View Details
+            </Link>
           </div>
-        </div>
+        ))}
       </div>
-
-      {selectedJob && (
-        <ApplicationModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          jobTitle={selectedJob.title}
-          company={selectedJob.company}
-          location={selectedJob.location}
-          jobType={selectedJob.type}
-        />
-      )}
-    </>
+    </section>
   );
-};
-
-export default SimilarJobsSection;
+}

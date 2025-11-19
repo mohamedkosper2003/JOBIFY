@@ -5,7 +5,11 @@ import FeaturedJobs from "./Featured-Jobs";
 import HeroSec from "./HeroSec";
 import LatestJobs from "./LatestJobs";
 
-export default function Home() {
+
+
+export default function  Home() {
+
+
   return (
     <>
       <HeroSec />
@@ -13,7 +17,7 @@ export default function Home() {
       <Category />
       <CarouselHome />
       <FeaturedJobs />
-      <LatestJobs />
+      <LatestJobs/>
     </>
   );
 }

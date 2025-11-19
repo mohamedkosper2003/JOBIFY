@@ -7,6 +7,7 @@ export default function CompanyHeader({
   stats = [],
   jobsCount,
 }) {
+console.log("website" , website)
   return (
     <header className="bg-gradient-to-b from-[#F8F8FD] to-white border-b py-8 md:py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col md:flex-row md:items-center gap-8 md:gap-12">
@@ -43,6 +44,7 @@ export default function CompanyHeader({
                 </a>
               )}
             </div>
+            
 
             {/* Jobs Button */}
             {jobsCount && (

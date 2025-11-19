@@ -3,10 +3,12 @@ import logo from '../assets/images/jobify.svg';
 import { HiOutlineMenuAlt2 } from "react-icons/hi";
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+// import axios from 'axios';
 export default function Navbar() {
 const [toggle, setToggle] = useState(false);
 const [isLogin, setIsLogin] = useState(false);
 const [roleUser, setRoleUser] = useState(null);
+
 const navigate = useNavigate();
 
 useEffect(() => {
@@ -45,34 +47,68 @@ useEffect(() => {
 }, [localStorage.getItem("email")]); //  التحديث عند تغير الإيميل
 
 //  عند الضغط على زرار بروفايل
-const handleProfileClick = () => {
+const handleProfileClick = async () => {
   if (!roleUser || !roleUser.role) {
-    toast.warning(" loading your profile info,Please wait....");
+    toast.warning("Loading your profile info, please wait...");
     return;
   }
 
   const role = roleUser.role.toLowerCase().trim();
-  console.log("role2:", role);
 
   if (role === "company") {
-    navigate("/dashboard-company");
-  } else if (role === "job seeker" || role === "jobseeker") {
-    navigate("/dashboard-user");
-  } else {
-    toast.warning("User role not detected ⚠️");
+    const companyId = localStorage.getItem("companyId");
+      console.log("new companyId" , companyId)
+    if (companyId && companyId !== null) {
+      try {
+        const res = await fetch(`http://localhost:5000/companies/${companyId}`);
+        if (res.ok) {
+          const company = await res.json();
+          if (company && company.id) {
+            // الشركة موجودة
+            navigate(`/dashboard-company/${companyId}`);
+          } else {
+            // الشركة مش مكتملة، نروح للفورم
+            navigate("/dashboard-company");
+          }
+        } else {
+          // خطأ في جلب البيانات، نروح للفورم
+          navigate("/dashboard-company");
+        }
+      } catch (err) {
+        console.error(err);
+        navigate("/dashboard-company");
+      }
+    } else {
+      // مفيش companyId، نروح للفورم
+      navigate("/dashboard-company");
+    }
+  } else if (role === "jobseeker") {
+    const userId = localStorage.getItem("userId");
+    navigate(`/dashboard-user/profile/${userId}`);
+  } else if(role === "admin"){
+    navigate("/dashboard/admin")
+  }
+  else {
+    toast.warning("User role not detected or not exist⚠️");
   }
 };
+
 
 const handleLogout = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("role");
   localStorage.removeItem("email");
+  localStorage.removeItem("userId");
+  localStorage.removeItem("companyId");
 
   toast.info("Logged out 👋");
   setIsLogin(false);
-  setRoleUser(null); 
+  setRoleUser(null);
   navigate("/login");
 };
+
+
+
 
 
   return (

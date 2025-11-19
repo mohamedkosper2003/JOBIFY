@@ -12,92 +12,79 @@ export default function SignUp() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSignUp = async (e) => {
-    toast.dismiss();
-    e.preventDefault();
+ const handleSignUp = async (e) => {
+  toast.dismiss();
+  e.preventDefault();
 
-    if (!role) {
-      toast.error("Please select your role Company or job seek ⚠️");
-      return;
-    }
+  // التحقق من البيانات والحقول 
 
-    if (!userName.trim() || !email.trim() || !password.trim()) {
-      toast.error("All fields are required ❗");
-      return;
-    }
+  if (loading) return; 
+  setLoading(true);
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      toast.error("Invalid email format 📧");
-      return;
-    }
+  const toastId = toast.loading("Signing Up... ⏳");
 
-    const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{6,}$/;
-    if (!passwordRegex.test(password)) {
-      toast.error(
-        "Password must have ≥ 6 chars, one uppercase, one number, and one symbol 🔐"
-      );
-      return;
-    }
+  try {
+    const res = await fetch("http://localhost:5000/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role, userName, email, password }),
+    });
 
-    if (loading) return; // منع الضغط المتكرر
-    setLoading(true);
+    const data = await res.json();
+    setLoading(false);
 
-    const toastId = toast.loading("Signing Up... ⏳");
-
-    try {
-      const res = await fetch("http://localhost:5000/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role, userName, email, password }),
+    if (!res.ok) {
+      toast.update(toastId, {
+        render: `Error ${res.status}: ${data.message || "Registration failed"} ❌`,
+        type: "error",
+        isLoading: false,
+        autoClose: 3000,
       });
+      return;
+    }
 
-      const data = await res.json();
-      setLoading(false);
+if (role.toLowerCase().trim() === "company") {
+  const userId = data.user.id;
 
-      if (!res.ok) {
-        toast.update(toastId, {
-          render: `Error ${res.status}: ${
-            data.message || "Registration failed"
-          } ❌`,
-          type: "error",
-          isLoading: false,
-          autoClose: 3000,
-        });
-        return;
-      }
+  await fetch(`http://localhost:5000/users/${userId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ companyId: null })  // ← null
+  });
+}
 
-      if (data.accessToken) {
-        localStorage.setItem("token", data.accessToken);
-
-        toast.update(toastId, {
-          render: "SignUp Successful 🎉",
-          type: "success",
-          isLoading: false,
-          autoClose: 3000,
-        });
-
-        navigate("/login");
-      } else {
-        toast.update(toastId, {
-          render: "Registration failed ⚠️",
-          type: "error",
-          isLoading: false,
-          autoClose: 3000,
-        });
-      }
-    } catch (error) {
-      console.error(error);
-      setLoading(false);
+    if (data.accessToken) {
+      localStorage.setItem("token", data.accessToken);
 
       toast.update(toastId, {
-        render: "Server error ❌",
+        render: "SignUp Successful 🎉",
+        type: "success",
+        isLoading: false,
+        autoClose: 3000,
+      });
+
+      navigate("/login");
+    } else {
+      toast.update(toastId, {
+        render: "Registration failed ⚠️",
         type: "error",
         isLoading: false,
         autoClose: 3000,
       });
     }
-  };
+  } catch (error) {
+    console.error(error);
+    setLoading(false);
+
+    toast.update(toastId, {
+      render: "Server error add user",
+      type: "error",
+      isLoading: false,
+      autoClose: 3000,
+    });
+  }
+};
+
 
   return (
     <section className="container mx-auto ">

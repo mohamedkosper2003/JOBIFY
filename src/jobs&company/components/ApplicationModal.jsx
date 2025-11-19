@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 const ApplicationModal = ({
   isOpen,
@@ -7,7 +8,15 @@ const ApplicationModal = ({
   company,
   location,
   jobType,
+  jobId,
+  jobLogo,
 }) => {
+  const [cv, setCv] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logo, setLogo] = useState(""); // رابط صورة
+  const [previewAvatar, setPreviewAvatar] = useState(null);
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -16,20 +25,16 @@ const ApplicationModal = ({
     linkedinUrl: "",
     portfolioUrl: "",
     additionalInfo: "",
+    logo,
   });
 
+  // 🔹 غلق الـ Scroll لما الفورم مفتوح
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-
-    return () => {
-      document.body.style.overflow = "unset";
-    };
+    document.body.style.overflow = isOpen ? "hidden" : "unset";
+    return () => (document.body.style.overflow = "unset");
   }, [isOpen]);
 
+  // 🔹 تحديث الحقول النصية فقط
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -37,13 +42,140 @@ const ApplicationModal = ({
     });
   };
 
-  const handleSubmit = (e) => {
+  // 🔹 تحميل ملف الـ CV وتحويله لـ Base64
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setCv(reader.result);
+      setPreview(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // 🔹 عند الإرسال
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    onClose();
+
+    if (!cv) {
+      toast.warning("⚠️ من فضلك اختر ملف السيرة الذاتية أولاً!");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const userId = localStorage.getItem("userId");
+      const userRole = localStorage.getItem("role");
+
+      if (!userId) {
+        toast.error("❌ Please login first!");
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (userRole !== "jobseeker") {
+        toast.error("❌ Only job seekers can apply for jobs!");
+        setIsSubmitting(false);
+        return;
+      }
+
+      // 🔹 تحديث عدد المتقدمين للوظيفة
+      const jobResponse = await fetch(`http://localhost:5000/jobs/${jobId}`);
+      const currentJob = await jobResponse.json();
+      const updatedApplied = currentJob.applied + 1;
+
+      const updateResponse = await fetch(
+        `http://localhost:5000/jobs/${jobId}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ applied: updatedApplied }),
+        }
+      );
+
+      if (!updateResponse.ok) {
+        throw new Error("Failed to update job");
+      }
+
+      // 🔹 إضافة الطلب الجديد
+      const newApplication = {
+        userId: parseInt(userId),
+        jobId: jobId,
+        companyId: currentJob.companyId,
+        status: "pending",
+        ...formData,
+        logo: logo,
+        cv: cv,
+        appliedAt: new Date().toISOString(),
+      };
+
+      const addApplicationResponse = await fetch(
+        "http://localhost:5000/applications",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newApplication),
+        }
+      );
+
+      if (!addApplicationResponse.ok) {
+        throw new Error("Failed to submit application");
+      }
+
+      // ✅ نجاح العملية
+      toast.success("Application submitted successfully!", {
+        position: "top-center",
+        autoClose: 2500,
+        style: {
+          fontSize: "1.2rem",
+          padding: "18px",
+          width: "100%",
+          maxWidth: "500px",
+          marginTop: "20%",
+          border: "5px solid green",
+        },
+      });
+
+      // تصفير الحقول بعد الإرسال
+      setFormData({
+        fullName: "",
+        email: "",
+        phone: "",
+        currentJob: "",
+        linkedinUrl: "",
+        portfolioUrl: "",
+        additionalInfo: "",
+      });
+      setCv(null);
+      setPreview(null);
+
+      setTimeout(() => {
+        onClose();
+      }, 1000);
+    } catch (error) {
+      console.error("Error submitting application:", error);
+      toast.error("❌ Failed to submit application. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
+
+  const handleLogoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogo(reader.result); // النتيجة هنا base64
+        setPreviewAvatar(reader.result);
+      };
+      reader.readAsDataURL(file); // نحول الصورة لـ Base64
+    }
+  };
 
   return (
     <>
@@ -70,11 +202,28 @@ const ApplicationModal = ({
 
           <div className="p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <span className="text-teal-600 text-xl font-bold">
-                  {company.charAt(0).toUpperCase()}
-                </span>
-              </div>
+              {jobLogo ? (
+                <div className="w-12 h-12 rounded flex items-center justify-center flex-shrink-0 overflow-hidden bg-white">
+                  <img
+                    src={jobLogo}
+                    alt={company}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.style.display = "none";
+                      e.target.parentElement.innerHTML =
+                        '<span class="text-teal-600 text-xl font-bold">' +
+                        company.charAt(0).toUpperCase() +
+                        "</span>";
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-teal-600 text-xl font-bold">
+                    {company.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+              )}
               <div>
                 <h2 className="font-semibold text-lg text-gray-900">
                   {jobTitle}
@@ -89,7 +238,7 @@ const ApplicationModal = ({
               Submit your application
             </h3>
             <p className="text-gray-500 text-sm mb-6">
-              The following is required and will only be shared with Nomad
+              The following is required and will only be shared with {company}
             </p>
 
             <form onSubmit={handleSubmit}>
@@ -103,10 +252,40 @@ const ApplicationModal = ({
                   value={formData.fullName}
                   onChange={handleChange}
                   placeholder="Enter your full name"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm text-black placeholder-gray-400"
                   required
                 />
               </div>
+
+              <label
+                htmlFor="logo"
+                className="label text-gray-700 font-semibold text-[1rem] mb-1"
+              >
+                user Avatar
+              </label>
+
+              <input
+                type="file"
+                accept="image/*" // 👈 ده بيخلي المستخدم يختار صور فقط
+                onChange={handleLogoChange}
+                required
+                className="input mb-5 p-2 font-semibold cursor-pointer opacity-80 bg-link focus:bg-bgHome w-[100%]"
+                id="logo"
+              />
+
+              {/* عرض الصورة قبل الإرسال */}
+              {previewAvatar && (
+                <div className="mb-4">
+                  <p className="mb-2 text-gray-700 font-semibold">
+                    Preview Avatar:
+                  </p>
+                  <img
+                    src={previewAvatar}
+                    alt="User avatar preview"
+                    className="w-32 h-32 object-cover rounded-lg border border-gray-300"
+                  />
+                </div>
+              )}
 
               <div className="mb-4">
                 <label className="block text-gray-700 text-sm font-medium mb-2">
@@ -118,7 +297,7 @@ const ApplicationModal = ({
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Enter your email address"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm text-black placeholder-gray-400"
                   required
                 />
               </div>
@@ -133,7 +312,7 @@ const ApplicationModal = ({
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="Enter your phone number"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm text-black placeholder-gray-400"
                   required
                 />
               </div>
@@ -148,7 +327,7 @@ const ApplicationModal = ({
                   value={formData.currentJob}
                   onChange={handleChange}
                   placeholder="What's your current or previous job title?"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm text-black placeholder-gray-400"
                 />
               </div>
 
@@ -167,7 +346,7 @@ const ApplicationModal = ({
                     value={formData.linkedinUrl}
                     onChange={handleChange}
                     placeholder="Link to your LinkedIn URL"
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm"
+                    className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm text-black placeholder-gray-400"
                   />
                 </div>
 
@@ -181,7 +360,7 @@ const ApplicationModal = ({
                     value={formData.portfolioUrl}
                     onChange={handleChange}
                     placeholder="Link to your portfolio URL"
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm"
+                    className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm text-black placeholder-gray-400"
                   />
                 </div>
               </div>
@@ -198,7 +377,7 @@ const ApplicationModal = ({
                     placeholder="Add a cover letter or anything else you want to share"
                     rows="4"
                     maxLength="500"
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm resize-none"
+                    className="w-full px-4 py-2.5 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm resize-none text-black placeholder-gray-400"
                   ></textarea>
 
                   <div className="flex items-center justify-between mt-2 text-xs text-gray-400">
@@ -228,27 +407,32 @@ const ApplicationModal = ({
                     type="file"
                     id="resume"
                     className="hidden"
-                    accept=".pdf,.doc,.docx"
+                    accept="image/*"
+                    onChange={handleFileChange}
                   />
+                  <img src={preview} className="w-full h-full object-cover" />
                   <label htmlFor="resume" className="cursor-pointer">
                     <div className="flex items-center justify-center gap-2 text-indigo-600">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                        stroke="currentColor"
-                      >
-                        <path
-                          d="M10 14V6M7 9l3-3 3 3M4 16h12"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span className="font-medium text-sm">
-                        Attach Resume/CV
-                      </span>
+                      <div className="flex align-center">
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          stroke="currentColor"
+                          className="me-5"
+                        >
+                          <path
+                            d="M10 14V6M7 9l3-3 3 3M4 16h12"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span className="font-medium text-sm">
+                          Attach Resume/CV
+                        </span>
+                      </div>
                     </div>
                   </label>
                 </div>
@@ -256,9 +440,10 @@ const ApplicationModal = ({
 
               <button
                 type="submit"
-                className="w-full bg-indigo-600 text-white py-3 rounded font-semibold hover:bg-indigo-700 transition-colors"
+                disabled={isSubmitting}
+                className="w-full cursor-pointer bg-indigo-600 text-white py-3 rounded font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Submit Application
+                {isSubmitting ? "Submitting..." : "Submit Application"}
               </button>
 
               <p className="text-xs text-gray-500 text-center mt-4">

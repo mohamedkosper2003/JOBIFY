@@ -14,7 +14,6 @@ export default function FilterBar({ query, setQuery, filter, setFilter }) {
           <option value="Declined">Declined</option>
           <option value="Hired">Hired</option>
         </select>
-
         <div className="flex items-center gap-2">
           <button className="px-3 py-2 border rounded text-sm">Pipeline View</button>
           <button className="px-3 py-2 bg-white border rounded text-sm">Table View</button>

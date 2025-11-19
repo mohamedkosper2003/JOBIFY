@@ -1,5 +1,11 @@
+// import { useEffect } from "react";
 import ApplicationProgress from "./ApllicationsProgress";
-const JobDetailsSection = () => {
+
+const JobDetailsSection = ({ job }) => {
+  if (!job) return null;
+
+console.log("jobs", job)
+
   return (
     <div className="bg-white">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -12,11 +18,8 @@ const JobDetailsSection = () => {
                 Description
               </h2>
               <p className="text-gray-600 text-sm leading-relaxed">
-                Stripe is looking for Social Media Marketing expert to help
-                manage our online networks. You will be responsible for
-                monitoring our social media channels, creating content, finding
-                effective ways to engage the community and incentivize others to
-                engage on our channels.
+                {job.description ||
+                  "Stripe is looking for Social Media Marketing expert to help manage our online networks."}
               </p>
             </div>
 
@@ -360,30 +363,34 @@ const JobDetailsSection = () => {
               </h3>
               <div className="space-y-4">
                 <div className="flex justify-between items-start pb-4 border-b border-gray-100">
-                  <ApplicationProgress applied={5} capacity={10} />
+                  <ApplicationProgress
+                    applied={job.applied}
+                    capacity={job.capacity}
+                    jobId={job.id}
+                  />
                 </div>
                 <div className="flex justify-between items-start pb-4 border-b border-gray-100">
                   <span className="text-gray-500 text-sm">Apply Before</span>
                   <span className="text-gray-900 text-sm font-medium">
-                    July 31, 2021
+                    {job.applyBefore}
                   </span>
                 </div>
                 <div className="flex justify-between items-start pb-4 border-b border-gray-100">
                   <span className="text-gray-500 text-sm">Job Posted On</span>
                   <span className="text-gray-900 text-sm font-medium">
-                    July 1, 2021
+                    {job.postedDate}
                   </span>
                 </div>
                 <div className="flex justify-between items-start pb-4 border-b border-gray-100">
                   <span className="text-gray-500 text-sm">Job Type</span>
                   <span className="text-gray-900 text-sm font-medium">
-                    Full-Time
+                    {job.employmentType || "Full-Time"}
                   </span>
                 </div>
                 <div className="flex justify-between items-start">
                   <span className="text-gray-500 text-sm">Salary</span>
                   <span className="text-gray-900 text-sm font-medium">
-                    $75k-$85k USD
+                    {job.salary} EGP
                   </span>
                 </div>
               </div>
@@ -396,7 +403,7 @@ const JobDetailsSection = () => {
               </h3>
               <div className="flex flex-wrap gap-2">
                 <span className="px-3 py-1 bg-amber-50 text-amber-600 text-sm rounded-full font-medium">
-                  Marketing
+                  {job.category || "Marketing"}
                 </span>
                 <span className="px-3 py-1 bg-green-50 text-green-600 text-sm rounded-full font-medium">
                   Design
@@ -410,21 +417,29 @@ const JobDetailsSection = () => {
                 Required Skills
               </h3>
               <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1.5 bg-gray-50 text-blue-600 text-sm rounded border border-gray-200 font-medium">
-                  Project Management
-                </span>
-                <span className="px-3 py-1.5 bg-gray-50 text-blue-600 text-sm rounded border border-gray-200 font-medium">
-                  Copywriting
-                </span>
-                <span className="px-3 py-1.5 bg-gray-50 text-blue-600 text-sm rounded border border-gray-200 font-medium">
-                  Social Media Marketing
-                </span>
-                <span className="px-3 py-1.5 bg-gray-50 text-blue-600 text-sm rounded border border-gray-200 font-medium">
-                  English
-                </span>
-                <span className="px-3 py-1.5 bg-gray-50 text-blue-600 text-sm rounded border border-gray-200 font-medium">
-                  Copy Editing
-                </span>
+                {job.tags && job.tags.length > 0
+                  ? job.tags.map((tag, index) => (
+                      <span
+                        key={index}
+                        className="px-3 py-1.5 bg-gray-50 text-blue-600 text-sm rounded border border-gray-200 font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))
+                  : [
+                      "Project Management",
+                      "Copywriting",
+                      "Social Media Marketing",
+                      "English",
+                      "Copy Editing",
+                    ].map((skill, index) => (
+                      <span
+                        key={index}
+                        className="px-3 py-1.5 bg-gray-50 text-blue-600 text-sm rounded border border-gray-200 font-medium"
+                      >
+                        {skill}
+                      </span>
+                    ))}
               </div>
             </div>
           </div>

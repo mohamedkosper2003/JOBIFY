@@ -1,10 +1,6 @@
 import CompanyHeader from '../../company-profile&applications/components/CompanyHeader';
 import StatItem from '../../company-profile&applications/components/StatItem';
-// import TechChip from '../../company-profile&applications/components/TechChip';
 import TeamMember from '../../company-profile&applications/components/TeamMember';
-// import JobListItem from '../../company-profile&applications/components/JobListItem';
-
-import logo from '../../../public/images2/company-logo.png';
 import office1 from '../../../public/images2/company-office1.png'
 import office2 from '../../../public/images2/company-office2.png'
 import office3 from '../../../public/images2/company-office3.png'
@@ -15,14 +11,27 @@ import team2 from '../../../public/images2/team-2.png'
 import team3 from '../../../public/images2/team-3.png'
 import team4 from '../../../public/images2/team-4.png'
 import team5 from '../../../public/images2/team-5.png'
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { Link, useParams } from 'react-router-dom';
+
+
 
 export default function Company() {
-  const stats = [
-    { label: 'Founded', value: 'July 31, 2011' },
-    { label: 'Employees', value: '4000+' },
-    { label: 'Location', value: '20 countries' },
-    { label: 'Industry', value: 'Payment Gateway' },
-  ]
+
+  const [companyProfile , setCompanyProfile] = useState([]);
+  const [companyJobs, setCompanyJobs] = useState([]);
+
+  const params = useParams();
+    useEffect(() => {
+      axios
+        .get(`http://localhost:5000/companies/${params.id}`)
+        .then((res) => {
+          setCompanyProfile(res.data);
+        })
+        .catch((err) => console.log(err));
+    }, [params.id]);
+
 
   const tech = ['HTML 5', 'CSS 3', 'JavaScript', 'Ruby', 'Mixpanel', 'Framer']
 
@@ -43,21 +52,33 @@ export default function Company() {
     'Commuter Benefits',
   ]
 
-  const jobs = [
-    { id: '1', title: 'Social Media Assistant', company: 'Nomad', location: 'Paris, France', type: 'Full-Time' },
-    { id: '2', title: 'Brand Designer', company: 'Dropbox', location: 'San Francisco, USA', type: 'Full-Time' },
-    { id: '3', title: 'Interactive Developer', company: 'Terraform', location: 'Hamburg, Germany', type: 'Full-Time' },
-  ]
 
-  const offices = [office1, office2, office3, office4]
+  useEffect(() => {
+  const companyId = params.id;
+
+  const fetchCompanyJobs = async () => {
+    try {
+      const res = await axios.get(
+        `http://localhost:5000/jobs?companyId=${Number(companyId)}`
+      );
+
+      setCompanyJobs(res.data);
+    } catch (error) {
+      console.error("Error fetching company jobs:", error);
+    }
+  };
+
+  fetchCompanyJobs();
+}, [params.id]);
+
 
   return (
     <div className="bg-[#F8F8FD] min-h-screen">
 <CompanyHeader 
-  logo={logo} 
-  name="Stripe" 
-  website="https://stripe.com" 
-  stats={stats} 
+  logo={companyProfile.logo} 
+  name={companyProfile.name}
+  website={companyProfile.website}
+  stats={companyProfile.stats} 
 />
 
     {/* Main Company Layout */}
@@ -69,14 +90,18 @@ export default function Company() {
       <div>
         <h2 className="text-2xl font-semibold text-link">Company Profile</h2>
         <p className="mt-3 text-gray-700 leading-relaxed">
-Stripe is a software platform for starting and running internet businesses. Millions of businesses rely on Stripe’s software tools to accept payments, expand globally, and manage their businesses online. Stripe has been at the forefront of expanding internet commerce, powering new business models, and supporting the latest platforms, from marketplaces to mobile commerce sites. We believe that growing the GDP of the internet is a problem rooted in code and design, not finance. Stripe is built for developers, makers, and creators. We work on solving the hard technical problems necessary to build global economic infrastructure—from designing highly reliable systems to developing advanced machine learning algorithms to prevent fraud.        </p>
+    {companyProfile.description}
+        </p>
       </div>
 
       {/* Stats */}
       <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-4 text-link">
-        {stats.map((s) => (
-          <StatItem key={s.label} label={s.label} value={s.value} />
-        ))}
+           {companyProfile.stats?.map((item, index) => (                
+           <div className="bg-gray-50 p-3 rounded text-sm flex flex-col" key={index}>
+      <div className="text-md font-semibold text-gray-500">{item.label}</div>
+      <div className="font-semibold text-sm mt-1">{item.value}</div>
+    </div>
+             ))}
       </div>
 
       {/* Office Gallery */}
@@ -247,47 +272,61 @@ Stripe is a software platform for starting and running internet businesses. Mill
 <div className="border-t border-gray-200 mt-8 mb-10"></div>
 
 {/* Open Jobs Section (full width, styled like JobHuntly) */}
-<section className="mx-auto mb-20 px-4">
-  <div className="flex items-center justify-between mb-6">
-    <h2 className="text-2xl font-semibold text-gray-900">Open Jobs</h2>
-    <a href="#" className="text-[#4640DE] text-sm font-medium hover:underline flex items-center gap-1">
-      Show all jobs →
-    </a>
-  </div>
 
-  <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-5  pb-5">
-    {[
-      { logo: "../../../public/images2/job1.png", title: "Social Media Assistant", company: "Nomad", location: "Paris, France" },
-      { logo: "../../../public/images2/job2.png", title: "Social Media Assistant", company: "Netlify", location: "Paris, France" },
-      { logo: "../../../public/images2/job3.png", title: "Brand Designer", company: "Dropbox", location: "San Francisco, USA" },
-      { logo: "../../../public/images2/job4.png", title: "Brand Designer", company: "Maze", location: "San Francisco, USA" },
-      { logo: "../../../public/images2/job5.png", title: "Interactive Developer", company: "Terraform", location: "Hamburg, Germany" },
-      { logo: "../../../public/images2/job6.jpg", title: "Interactive Developer", company: "Udacity", location: "Hamburg, Germany" },
-      { logo: "../../../public/images2/job7.png", title: "HR Manager", company: "Packer", location: "Lucern, Switzerland" },
-      { logo: "../../../public/images2/job8.png", title: "HR Manager", company: "Webflow", location: "Lucern, Switzerland" },
-    ].map((job, i) => (
-      <div key={i} className="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all">
+    <section className="mx-auto mb-20 px-4">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-semibold text-gray-900">Open Jobs</h2>
+        <a
+          href="#"
+          className="text-[#4640DE] text-sm font-medium hover:underline flex items-center gap-1"
+        >
+          Show company of this job →
+        </a>
+      </div>
+
+      {companyJobs.length === 0 ? (
+        <p className="text-gray-500 text-center font-semibold mt-10 pb-10">
+          No jobs posted yet by this company.
+        </p>
+      ) : (
+      <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-5 pb-5">
+  {companyJobs.map((job) => (
+    <Link key={job.id} to={`/jobs/${job.id}`}>
+      <div className="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all cursor-pointer">
         {/* Header */}
         <div className="flex items-center gap-3 mb-3">
-          <img src={job.logo} alt={job.company} className="w-10 h-10 rounded-md object-cover border" />
+          <img
+            src={job.logo || "../../../public/images2/job1.png"}
+            alt={job.company || "Company"}
+            className="w-10 h-10 rounded-md object-cover border"
+          />
           <div>
             <h4 className="font-medium text-gray-900">{job.title}</h4>
-            <p className="text-sm text-gray-500">{job.company} · {job.location}</p>
+            <p className="text-sm text-gray-500">
+              {job.company} · {job.location}
+            </p>
           </div>
         </div>
 
         {/* Tags */}
         <div className="flex flex-wrap gap-2">
-          <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-md">Full-Time</span>
-          <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-md">Marketing</span>
-          <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-md">Design</span>
+          <span className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-md">
+            {job.type || "Full-Time"}
+          </span>
+          <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-md">
+            {job.category || "General"}
+          </span>
+          <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-md">
+            {job.workLocation || "On-site"}
+          </span>
         </div>
       </div>
-    ))}
-  </div>
-</section>
+    </Link>
+  ))}
+</div>
 
-
+      )}
+    </section>
     </div>
   )
 

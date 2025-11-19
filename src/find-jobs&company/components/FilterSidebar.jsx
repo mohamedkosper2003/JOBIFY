@@ -4,54 +4,68 @@ import { FiChevronDown, FiChevronUp, FiFilter } from "react-icons/fi";
 
 const filters = {
     "Type of Employment": [
-        "Full-time (3)",
-        "Part-Time (5)",
-        "Remote (2)",
-        "Internship (24)",
-        "Contract (3)",
+        "Full-time",
+        "Part-Time",
+        "Internship",
+        "Contract",
+    ],
+    "Work Location": [
+        "On-site",
+        "Hybrid",
+        "Remote",
     ],
     Categories: [
-        "Design (24)",
-        "Sales (3)",
-        "Marketing (3)",
-        "Business (3)",
-        "Human Resource (6)",
-        "Finance (4)",
-        "Engineering (4)",
-        "Technology (5)",
+        "Design",
+        "Sales",
+        "Marketing",
+        "Business",
+        "Human Resource",
+        "Finance",
+        "Engineering",
+        "Technology",
     ],
-    "Job Level": [
-        "Entry Level (57)",
-        "Mid Level (3)",
-        "Senior Level (5)",
-        "Director (12)",
-        "VP or Above (8)",
+    "Level": [
+        "Entry Level",
+        "Mid Level",
+        "Senior Level",
+        "Director",
+        "VP or Above",
     ],
     "Salary Range": [
-        "$700 - $1000 (4)",
-        "$1000 - $1500 (6)",
-        "$1500 - $2000 (10)",
-        "$3000 or above (4)",
+        "Under 1000",
+        "$1000 - $1500",
+        "$1500 - $2000",
+        "$2000 or above",
     ],
 };
 
-export default function FilterSidebar() {
+
+export default function FilterSidebar({ onFilterChange }) {
     const [selected, setSelected] = useState({});
     const [openSections, setOpenSections] = useState({
         "Type of Employment": true,
-        Categories: true,
-        "Job Level": true,
+        "Categories": true,
+        "Level": true,
         "Salary Range": true,
+        "Work Location": true,
     });
+
+
     const [isMobileOpen, setIsMobileOpen] = useState(false);
 
     const toggleSelect = (category, option) => {
-        setSelected((prev) => ({
-            ...prev,
-            [category]: prev[category]?.includes(option)
-                ? prev[category].filter((item) => item !== option)
-                : [...(prev[category] || []), option],
-        }));
+        setSelected((prev) => {
+            const updated = {
+                ...prev,
+                [category]: prev[category]?.includes(option)
+                    ? prev[category].filter((item) => item !== option)
+                    : [...(prev[category] || []), option],
+            };
+
+            onFilterChange(updated);
+
+            return updated;
+        });
     };
 
     const toggleSection = (category) => {
@@ -95,7 +109,6 @@ export default function FilterSidebar() {
                         const isOpen = openSections[category];
                         return (
                             <div key={category} className="mb-5 border-b pb-3">
-                                {/* Header */}
                                 <button
                                     onClick={() => toggleSection(category)}
                                     className="flex justify-between items-center w-full text-left font-semibold text-gray-800 mb-2 hover:text-indigo-600"
@@ -141,7 +154,7 @@ export default function FilterSidebar() {
             {/* Overlay for mobile */}
             {isMobileOpen && (
                 <div
-                    className="fixed inset-0 bg-black bg-opacity-30 lg:hidden z-40"
+                    className="fixed inset-0  bg-opacity-30 lg:hidden z-40"
                     onClick={() => setIsMobileOpen(false)}
                 ></div>
             )}
